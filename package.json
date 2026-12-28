@@ -1,13 +1,23 @@
 {
-  "name": "tevm-project",
-  "version": "0.0.0",
+  "name": "tevm-shipyard",
+  "version": "0.1.0-dev.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
-    "test": "node --test test/*.test.mjs"
+    "test": "node --test test/*.test.mjs",
+    "compile": "node scripts/compile.mjs",
+    "build": "node scripts/compile.mjs --check && node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "dev": "npm run build && npm start",
+    "pr": "node lib/cli.mjs pr",
+    "yard": "node lib/cli.mjs",
+    "bench": "node scripts/bench.mjs",
+    "browser": "node scripts/browser.mjs",
+    "types": "tsc --skipLibCheck --strict --module nodenext --target es2023 --noEmit examples/review.mts && node examples/review.mts",
+    "verify": "npm test && npm run build && npm run types && npm run browser && node scripts/check-guide.mjs"
   },
   "dependencies": {
     "@tevm/memory-client": "1.0.0-next.148",
@@ -80,5 +90,30 @@
     "tmp": "0.2.7",
     "effect": "^3.21.0",
     "vitest": "^4.1.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "5.2.8",
+    "buffer": "6.0.3",
+    "esbuild": "0.28.2",
+    "events": "3.3.0",
+    "playwright": "1.64.1",
+    "process": "0.11.10",
+    "solc": "0.8.30",
+    "typescript": "5.9.3"
+  },
+  "files": [
+    "lib",
+    "contracts",
+    "fixtures",
+    "scripts/compile.mjs"
+  ],
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.mts",
+      "default": "./lib/index.mjs"
+    }
+  },
+  "bin": {
+    "shipyard": "./lib/cli.mjs"
   }
 }

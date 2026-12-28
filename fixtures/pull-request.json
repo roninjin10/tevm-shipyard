@@ -1,0 +1,5 @@
+[
+  {"version":1,"name":"main","art":0,"seed":"fresh","window":30,"price":"80000000000000000","ttl":60},
+  {"version":1,"name":"short-refunds","art":1,"seed":"fresh","window":7,"price":"80000000000000000","ttl":60},
+  {"version":1,"name":"sale-price","art":2,"seed":"fresh","window":30,"price":"50000000000000000","ttl":60}
+]
