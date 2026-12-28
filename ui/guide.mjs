@@ -143,7 +143,7 @@ function installGuide() {
     // Exclude every control that crosses the tab's full width, including
     // controls aligned near the edge after an asynchronous replay.
     const edge = document.documentElement.clientWidth - w - 5
-    const occupied = Array.from(document.querySelectorAll(controls), node => node.getBoundingClientRect())
+    const occupied = Array.from(document.querySelectorAll(controls + ", .money"), node => node.getBoundingClientRect())
       .filter(r => r.width && r.height && r.right > edge && r.left < innerWidth &&
         r.bottom > 0 && r.top < innerHeight)
     const start = Math.round(innerHeight * .68)

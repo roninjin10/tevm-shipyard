@@ -27,7 +27,7 @@ try {
     await p.evaluate(() => document.fonts.ready)
     await p.waitForFunction(() => {
       const tab = document.querySelector('[data-guide]').shadowRoot.querySelector('#launch').getBoundingClientRect()
-      return [...document.querySelectorAll('button, input, select, a[href]')].every(node => {
+      return [...document.querySelectorAll('button, input, select, a[href], .money')].every(node => {
         const r = node.getBoundingClientRect()
         return !r.width || !r.height || r.right <= tab.left || r.left >= tab.right ||
           r.bottom <= tab.top || r.top >= tab.bottom
