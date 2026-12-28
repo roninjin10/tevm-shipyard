@@ -22,7 +22,17 @@ try {
     await p.goto(url)
     const guide = p.locator('[data-guide]')
     const field = guide.locator('input')
-    await p.waitForSelector('button:enabled:visible')
+    await p.waitForSelector('[data-act=compare]')
+    await p.waitForFunction(() => [...document.querySelectorAll('button:enabled')].some(b => b.getClientRects().length))
+    await p.evaluate(() => document.fonts.ready)
+    await p.waitForFunction(() => {
+      const tab = document.querySelector('[data-guide]').shadowRoot.querySelector('#launch').getBoundingClientRect()
+      return [...document.querySelectorAll('button, input, select, a[href]')].every(node => {
+        const r = node.getBoundingClientRect()
+        return !r.width || !r.height || r.right <= tab.left || r.left >= tab.right ||
+          r.bottom <= tab.top || r.top >= tab.bottom
+      })
+    }, null, {timeout:8000})
     if (width === 390) await guide.locator('#launch').tap()
     else await p.keyboard.press('Control+k')
     await field.waitFor({timeout:8000})

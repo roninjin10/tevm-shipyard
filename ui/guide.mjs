@@ -7,7 +7,8 @@ const steps = [
 ]
 
 function installGuide() {
-  const host = document.createElement('aside')
+  const host = document.createElement('tevm-finder')
+  host.setAttribute('role', 'region')
   host.setAttribute('aria-label', 'Field guide')
   host.setAttribute('data-guide', '')
   const root = host.attachShadow({mode:'open'})
@@ -91,11 +92,19 @@ function installGuide() {
     get('output').textContent = count ? count + (count === 1 ? ' match' : ' matches') : 'No matches. Try another word.'
     list.scrollTop = 0
   }
+  // If the guide opens during the initial replay, pick up controls as the app renders.
+  const ready = new MutationObserver(() => {
+    if (!dialog.open || list.childElementCount) return
+    render()
+    if (list.childElementCount) ready.disconnect()
+  })
+  dialog.addEventListener('close', () => ready.disconnect())
   function open() {
     if (dialog.open || document.querySelector('dialog[open]')) return
     root.append(dialog)
     search.value = ''
     render()
+    if (!list.childElementCount) ready.observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['disabled','hidden']})
     dialog.showModal()
     dialog.scrollTop = 0
     search.focus()
@@ -131,20 +140,25 @@ function installGuide() {
   function place() {
     frame = 0
     const w = launch.offsetWidth, h = launch.offsetHeight
-    for (const fraction of [.68,.48,.78,.32,.16,.86,.54,.22]) {
-      const y = Math.round(innerHeight * fraction)
-      if (y + h > innerHeight) continue
-      if (![4,h/2,h-4].some(offset => document.elementsFromPoint(innerWidth-w/2,y+offset)
-        .some(el => el !== host && el.closest(controls)))) {
-        launch.style.top = y + 'px'
-        break
-      }
-    }
+    // Exclude every control that crosses the tab's full width, including
+    // controls aligned near the edge after an asynchronous replay.
+    const edge = document.documentElement.clientWidth - w - 5
+    const occupied = Array.from(document.querySelectorAll(controls), node => node.getBoundingClientRect())
+      .filter(r => r.width && r.height && r.right > edge && r.left < innerWidth &&
+        r.bottom > 0 && r.top < innerHeight)
+    const start = Math.round(innerHeight * .68)
+    const positions = [start, ...occupied.flatMap(r => [Math.ceil(r.bottom + 5), Math.floor(r.top - h - 5)])]
+    const best = positions.filter(y => y >= 4 && y + h <= innerHeight - 4 &&
+      occupied.every(r => y >= r.bottom + 4 || y + h + 4 <= r.top))
+      .sort((a,b) => Math.abs(a-start) - Math.abs(b-start))[0]
+    launch.style.top = (best ?? start) + 'px'
   }
   const schedule = () => { if (!frame) frame = requestAnimationFrame(place) }
   addEventListener('resize',schedule)
   addEventListener('scroll',schedule,{passive:true})
   addEventListener('load',schedule)
+  new MutationObserver(schedule).observe(document.body,{subtree:true,childList:true})
+  document.fonts.ready.then(schedule)
   schedule()
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installGuide, {once:true})
